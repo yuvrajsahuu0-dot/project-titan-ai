@@ -326,6 +326,7 @@ onclick="closeSidebar()"></div>
 
 <script>
 const KEY = "titan_ai_v031";
+  const API_URL = "https://titan-ai-backend.yuvrajsahuu0.workers.dev";
 let chats = [];
 let currentId = null;
 
@@ -380,30 +381,67 @@ function newChat() {
   document.getElementById("userInput").focus();
 }
 
-function sendMessage() {
+
+async function sendMessage() {
   const input = document.getElementById("userInput");
+  const sendButton = document.querySelector(".send");
   const text = input.value.trim();
 
-  if (!text) return;
+  if (!text || sendButton.disabled) return;
 
   let chat = activeChat();
   if (!chat) chat = createChat();
 
-  chat.messages.push({role:"user", text:text});
+  chat.messages.push({
+    role: "user",
+    text: text
+  });
 
   if (chat.title === "New Chat") {
     chat.title = text.slice(0, 30);
   }
 
+  input.value = "";
+  sendButton.disabled = true;
+
   chat.messages.push({
-    role:"ai",
-    text:"My AI brain is not connected yet. This is a chat interface test!"
+    role: "ai",
+    text: "TITAN is processing your message..."
   });
 
-  input.value = "";
+  save();
+  render();
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: text
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Backend request failed");
+    }
+
+    chat.messages[chat.messages.length - 1].text =
+      data.reply || "No response received.";
+
+  } catch (error) {
+    chat.messages[chat.messages.length - 1].text =
+      "Connection error: " + error.message;
+  }
+
+  sendButton.disabled = false;
   save();
   render();
 }
+
 
 function render() {
   const history = document.getElementById("history");
