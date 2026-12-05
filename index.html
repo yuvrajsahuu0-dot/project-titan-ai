@@ -1,39 +1,181 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TITAN AI</title>
+
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  background: #0b1020;
+  background: #080d19;
   color: white;
   font-family: Arial, sans-serif;
 }
+
 header {
-  padding: 22px;
-  border-bottom: 1px solid #293149;
-  font-size: 22px;
-  font-weight: bold;
-  color: #8ab4ff;
-}
-main {
-  max-width: 750px;
-  margin: 50px auto;
   padding: 20px;
-  text-align: center;
+  background: #101a30;
+  border-bottom: 1px solid #293149;
+  color: #8ab4ff;
+  font-size: 24px;
+  font-weight: bold;
 }
-h1 { font-size: 36px; }
-p { color: #aab4cc; }
+
+main {
+  max-width: 800px;
+  margin: 35px auto;
+  padding: 18px;
+}
+
+h1 {
+  text-align: center;
+  font-size: 32px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #aab4cc;
+}
+
+#chat {
+  height: 55vh;
+  min-height: 280px;
+  overflow-y: auto;
+  background: #10182a;
+  border: 1px solid #293149;
+  border-radius: 15px;
+  padding: 15px;
+  margin-top: 25px;
+}
+
+.message {
+  padding: 13px;
+  margin: 12px 0;
+  border-radius: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.user {
+  background: #20375c;
+}
+
+.ai {
+  background: #1b263b;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #34435f;
+  background: #111b2e;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  padding: 13px 18px;
+  border: none;
+  border-radius: 10px;
+  background: #3478f6;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #5590ff;
+}
+
+footer {
+  text-align: center;
+  color: #7f8ca6;
+  font-size: 12px;
+  margin-top: 25px;
+}
 </style>
 </head>
+
 <body>
+
 <header>✦ TITAN AI</header>
+
 <main>
 <h1>Your AI. Your World.</h1>
-<p>Your personal intelligent assistant is coming.</p>
+
+<p class="subtitle">
+A new generation of personal AI is coming.
+</p>
+
+<div id="chat" aria-live="polite">
+  <div class="message ai">
+    <strong>TITAN AI</strong><br>
+    Hello! Welcome to PROJECT TITAN AI.
+    My interface is ready. Let's build something amazing!
+  </div>
+</div>
+
+<div class="controls">
+  <input
+    id="userInput"
+    type="text"
+    placeholder="Ask TITAN anything..."
+  >
+  <button onclick="sendMessage()">Send</button>
+</div>
+
+<footer>
+PROJECT TITAN AI • VERSION 0.2
+</footer>
 </main>
+
+<script>
+function sendMessage() {
+  const input = document.getElementById("userInput");
+  const chat = document.getElementById("chat");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  const userMessage = document.createElement("div");
+  userMessage.className = "message user";
+  userMessage.textContent = "You: " + message;
+  chat.appendChild(userMessage);
+
+  const aiMessage = document.createElement("div");
+  aiMessage.className = "message ai";
+  aiMessage.textContent =
+    "TITAN: My AI brain is not connected yet. This is currently a chat interface test.";
+
+  chat.appendChild(aiMessage);
+
+  input.value = "";
+  chat.scrollTop = chat.scrollHeight;
+}
+
+document.getElementById("userInput")
+.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    sendMessage();
+  }
+});
+</script>
+
 </body>
 </html>
+
+  
