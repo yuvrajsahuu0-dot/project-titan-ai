@@ -3,80 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TITAN AI</title>
-
-<style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: #080d19;
-  color: white;
-  font-family: Arial, sans-serif;
-}
-
-header {
-  padding: 20px;
-  background: #101a30;
-  border-bottom: 1px solid #293149;
-  color: #8ab4ff;
-  font-size: 24px;
-  font-weight: bold;
-}
-
-main {
-  max-width: 800px;
-  margin: 35px auto;
-  padding: 18px;
-}
-
-h1 {
-  text-align: center;
-  font-size: 32px;
-}
-
-.subtitle {
-  text-align: center;
-  color: #aab4cc;
-}
-
-#chat {
-  height: 55vh;
-  min-height: 280px;
-  overflow-y: auto;
-  background: #10182a;
-  border: 1px solid #293149;
-  border-radius: 15px;
-  padding: 15px;
-  margin-top: 25px;
-}
-
-.message {
-  padding: 13px;
-  margin: 12px 0;
-  border-radius: 12px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.user {
-  background: #20375c;
-}
-
-.ai {
-  background: #1b263b;
-}
-
-.controls {
-  display: flex;
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TITAN AI</title>
 
 <style>
@@ -84,49 +11,53 @@ h1 {
 
 body {
   margin: 0;
-  background: #080d19;
-  color: white;
+  background: #090e1b;
+  color: #f1f5ff;
   font-family: Arial, sans-serif;
 }
 
 .app {
   display: flex;
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
 }
 
 .sidebar {
-  width: 260px;
-  background: #101827;
-  border-right: 1px solid #263149;
-  padding: 16px;
+  width: 270px;
+  flex-shrink: 0;
+  background: #111a2b;
+  border-right: 1px solid #283650;
+  padding: 18px;
   display: flex;
   flex-direction: column;
-  gap: 15px;
 }
 
 .brand {
-  color: #8ab4ff;
-  font-size: 23px;
+  color: #80aaff;
+  font-size: 25px;
   font-weight: bold;
-  padding: 8px;
+  margin-bottom: 25px;
 }
 
-.new-chat {
-  background: #263b5d;
-  color: white;
-  border: 1px solid #405579;
-  padding: 13px;
-  border-radius: 10px;
+button {
   cursor: pointer;
-  text-align: left;
   font-size: 15px;
 }
 
-.history-title {
-  color: #8998b2;
+.new-chat {
+  padding: 13px;
+  border: 1px solid #405579;
+  border-radius: 10px;
+  background: #203552;
+  color: white;
+  text-align: left;
+}
+
+.history-heading {
+  margin: 25px 0 12px;
+  color: #8796b1;
   font-size: 12px;
-  padding: 5px;
 }
 
 .history {
@@ -138,14 +69,15 @@ body {
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 10px;
-  border-radius: 8px;
-  cursor: pointer;
-  color: #d5dced;
+  padding: 11px;
+  border-radius: 9px;
   margin-bottom: 5px;
+  cursor: pointer;
+  color: #dce6f8;
 }
 
-.history-item.active {
+.history-item.active,
+.history-item:hover {
   background: #263750;
 }
 
@@ -157,19 +89,16 @@ body {
 }
 
 .delete {
+  border: 0;
   background: transparent;
-  color: #aab4cc;
-  border: none;
-  cursor: pointer;
-  padding: 5px;
+  color: #aab7ce;
+  font-size: 19px;
 }
 
-.delete:hover { color: #ff7777; }
-
 .sidebar-footer {
-  border-top: 1px solid #293149;
-  padding: 12px 5px;
-  color: #8998b2;
+  border-top: 1px solid #283650;
+  padding-top: 15px;
+  color: #8291aa;
   font-size: 12px;
 }
 
@@ -181,132 +110,160 @@ body {
 }
 
 .topbar {
-  padding: 17px;
-  border-bottom: 1px solid #263149;
+  height: 65px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 15px;
+  padding: 0 22px;
+  border-bottom: 1px solid #263149;
 }
 
 .menu {
-  display: none;
-  background: #263750;
+  border: 0;
+  background: transparent;
   color: white;
-  border: none;
-  padding: 9px 12px;
-  border-radius: 8px;
+  font-size: 23px;
+  display: none;
 }
 
 .top-title {
-  color: #8ab4ff;
+  font-size: 19px;
   font-weight: bold;
-  font-size: 18px;
+  color: #8ab4ff;
 }
 
 .content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
   width: 100%;
   max-width: 850px;
+  flex: 1;
+  min-height: 0;
   margin: auto;
   padding: 20px;
-  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .welcome {
-  text-align: center;
   margin: auto;
-  color: #aab4cc;
+  text-align: center;
+  color: #aab7ce;
 }
 
 .welcome h1 {
+  font-size: 34px;
   color: white;
-  font-size: 32px;
+}
+
+.welcome p {
+  line-height: 1.6;
 }
 
 #chat {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: 10px 0;
+  padding: 12px 0;
 }
 
 .message {
-  padding: 14px;
-  border-radius: 12px;
-  margin: 12px 0;
+  padding: 15px;
+  margin-bottom: 14px;
+  border-radius: 13px;
   line-height: 1.6;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 
-.user { background: #20375c; }
-.ai { background: #17243a; }
+.user {
+  background: #203b62;
+}
+
+.ai {
+  background: #17243a;
+}
 
 .input-area {
   display: flex;
-  gap: 9px;
+  gap: 10px;
   padding-top: 12px;
 }
 
-input {
+#userInput {
   flex: 1;
   min-width: 0;
   padding: 15px;
   border-radius: 12px;
   border: 1px solid #34435f;
-  background: #111b2e;
+  background: #131e32;
   color: white;
   font-size: 16px;
+  outline: none;
+}
+
+#userInput:focus {
+  border-color: #6198ff;
 }
 
 .send {
-  padding: 12px 18px;
-  border: none;
+  border: 0;
   border-radius: 12px;
+  padding: 0 20px;
   background: #3478f6;
   color: white;
   font-weight: bold;
-  cursor: pointer;
 }
 
 .note {
   text-align: center;
   color: #77869f;
   font-size: 11px;
-  padding: 10px;
+  padding: 12px 0 3px;
 }
 
 .overlay {
   display: none;
 }
 
-@media(max-width:650px) {
+@media(max-width: 650px) {
   .sidebar {
     position: fixed;
-    z-index: 5;
+    z-index: 20;
     top: 0;
     bottom: 0;
     left: 0;
-    transform: translateX(-100%);
-    transition: transform .2s;
+    width: min(280px, 85vw);
+    transform: translateX(-105%);
+    transition: transform .2s ease;
   }
 
   .sidebar.open {
     transform: translateX(0);
   }
 
-  .menu { display: block; }
+  .menu {
+    display: block;
+  }
 
   .overlay.show {
     display: block;
     position: fixed;
     inset: 0;
-    background: #0009;
-    z-index: 4;
+    background: rgba(0,0,0,.65);
+    z-index: 10;
   }
 
-  .content { padding: 14px; }
+  .content {
+    padding: 13px;
+  }
+
+  .welcome h1 {
+    font-size: 27px;
+  }
+
+  .topbar {
+    padding: 0 15px;
+  }
 }
 </style>
 </head>
@@ -322,15 +279,16 @@ input {
     ＋ New Chat
   </button>
 
-  <div class="history-title">YOUR CHAT HISTORY</div>
+  <div class="history-heading">RECENT CHATS</div>
   <div class="history" id="history"></div>
 
   <div class="sidebar-footer">
-    PROJECT TITAN AI • v0.3
+    PROJECT TITAN AI · v0.3.1
   </div>
 </aside>
 
-<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+<div class="overlay" id="overlay"
+onclick="closeSidebar()"></div>
 
 <section class="main">
 
@@ -341,25 +299,25 @@ input {
 
   <div class="content">
 
-    <div id="welcome" class="welcome">
+    <div class="welcome" id="welcome">
       <h1>Your AI. Your World.</h1>
-      <p>Welcome to PROJECT TITAN AI.</p>
-      <p>Start a new conversation!</p>
+      <p>Welcome to your personal AI workspace.</p>
+      <p>What would you like to explore today?</p>
     </div>
 
-    <div id="chat" aria-live="polite"></div>
+    <div id="chat"></div>
 
     <div class="input-area">
-      <input
-        id="userInput"
-        placeholder="Message TITAN..."
-        autocomplete="off"
-      >
-      <button class="send" onclick="sendMessage()">Send</button>
+      <input id="userInput"
+      placeholder="Message TITAN..."
+      autocomplete="off">
+      <button class="send" onclick="sendMessage()">
+        Send
+      </button>
     </div>
 
     <div class="note">
-      TITAN AI is under development. Its AI brain is not connected yet.
+      TITAN AI is under development.
     </div>
 
   </div>
@@ -367,123 +325,137 @@ input {
 </div>
 
 <script>
-const STORAGE_KEY = "titan_ai_history_v03";
-
-let conversations = [];
+const KEY = "titan_ai_v031";
+let chats = [];
 let currentId = null;
 
-function loadHistory() {
+function save() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(saved)) {
-      conversations = saved.filter(c =>
-        c && typeof c.id === "string" &&
-        Array.isArray(c.messages)
-      );
-    }
-  } catch (error) {
-    conversations = [];
+    localStorage.setItem(KEY, JSON.stringify(chats));
+  } catch(e) {
+    alert("Unable to save chat history.");
   }
-
-  if (conversations.length > 0) {
-    currentId = conversations[0].id;
-  } else {
-    newChat();
-  }
-
-  renderHistory();
-  renderChat();
 }
 
-function saveHistory() {
+function load() {
   try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(conversations)
+    const data = JSON.parse(localStorage.getItem(KEY));
+    if (Array.isArray(data)) chats = data.filter(c =>
+      c && typeof c.id === "string" &&
+      Array.isArray(c.messages)
     );
-  } catch (error) {
-    alert("Browser storage is full or unavailable.");
+  } catch(e) {
+    chats = [];
   }
+
+  if (chats.length) currentId = chats[0].id;
+  else createChat();
+
+  render();
 }
 
-function currentChat() {
-  return conversations.find(c => c.id === currentId);
+function activeChat() {
+  return chats.find(c => c.id === currentId);
 }
 
-function newChat() {
+function createChat() {
   const id = Date.now().toString() +
-    Math.random().toString(36).slice(2, 8);
+    Math.random().toString(36).slice(2);
 
-  conversations.unshift({
-    id: id,
+  chats.unshift({
+    id,
     title: "New Chat",
     messages: []
   });
 
   currentId = id;
-  saveHistory();
-  renderHistory();
-  renderChat();
+  return activeChat();
+}
+
+function newChat() {
+  createChat();
+  save();
+  render();
   closeSidebar();
   document.getElementById("userInput").focus();
 }
 
 function sendMessage() {
   const input = document.getElementById("userInput");
-  const message = input.value.trim();
+  const text = input.value.trim();
 
-  if (!message) return;
+  if (!text) return;
 
-  let chat = currentChat();
+  let chat = activeChat();
+  if (!chat) chat = createChat();
 
-  if (!chat) {
-    newChat();
-    chat = currentChat();
-  }
-
-  chat.messages.push({
-    role: "user",
-    text: message
-  });
+  chat.messages.push({role:"user", text:text});
 
   if (chat.title === "New Chat") {
-    chat.title = message.slice(0, 28);
+    chat.title = text.slice(0, 30);
   }
 
   chat.messages.push({
-    role: "ai",
-    text: "My AI brain is not connected yet. This is a chat interface test!"
+    role:"ai",
+    text:"My AI brain is not connected yet. This is a chat interface test!"
   });
 
   input.value = "";
-
-  saveHistory();
-  renderHistory();
-  renderChat();
+  save();
+  render();
 }
 
-function renderChat() {
+function render() {
+  const history = document.getElementById("history");
   const area = document.getElementById("chat");
   const welcome = document.getElementById("welcome");
-  const chat = currentChat();
 
+  history.innerHTML = "";
   area.innerHTML = "";
 
-  if (!chat || chat.messages.length === 0) {
+  chats.forEach(c => {
+    const item = document.createElement("div");
+    item.className = "history-item" +
+      (c.id === currentId ? " active" : "");
+
+    const name = document.createElement("span");
+    name.className = "history-name";
+    name.textContent = c.title;
+
+    const del = document.createElement("button");
+    del.className = "delete";
+    del.textContent = "×";
+    del.onclick = e => {
+      e.stopPropagation();
+      deleteChat(c.id);
+    };
+
+    item.append(name, del);
+    item.onclick = () => {
+      currentId = c.id;
+      render();
+      closeSidebar();
+    };
+
+    history.appendChild(item);
+  });
+
+  const chat = activeChat();
+
+  if (!chat || !chat.messages.length) {
     welcome.style.display = "block";
     return;
   }
 
   welcome.style.display = "none";
 
-  chat.messages.forEach(msg => {
+  chat.messages.forEach(m => {
     const bubble = document.createElement("div");
     bubble.className = "message " +
-      (msg.role === "user" ? "user" : "ai");
+      (m.role === "user" ? "user" : "ai");
 
     bubble.textContent =
-      (msg.role === "user" ? "You: " : "TITAN: ") +
-      msg.text;
+      (m.role === "user" ? "You: " : "TITAN: ") + m.text;
 
     area.appendChild(bubble);
   });
@@ -491,62 +463,19 @@ function renderChat() {
   area.scrollTop = area.scrollHeight;
 }
 
-function renderHistory() {
-  const list = document.getElementById("history");
-  list.innerHTML = "";
-
-  conversations.forEach(chat => {
-    const item = document.createElement("div");
-    item.className = "history-item" +
-      (chat.id === currentId ? " active" : "");
-
-    const name = document.createElement("span");
-    name.className = "history-name";
-    name.textContent = chat.title;
-
-    const del = document.createElement("button");
-    del.className = "delete";
-    del.textContent = "×";
-    del.title = "Delete chat";
-
-    del.onclick = function(event) {
-      event.stopPropagation();
-      deleteChat(chat.id);
-    };
-
-    item.appendChild(name);
-    item.appendChild(del);
-
-    item.onclick = function() {
-      currentId = chat.id;
-      renderHistory();
-      renderChat();
-      closeSidebar();
-    };
-
-    list.appendChild(item);
-  });
-}
-
 function deleteChat(id) {
   if (!confirm("Delete this conversation?")) return;
 
-  conversations = conversations.filter(c => c.id !== id);
+  chats = chats.filter(c => c.id !== id);
 
   if (currentId === id) {
-    currentId = conversations.length
-      ? conversations[0].id
-      : null;
+    currentId = chats.length ? chats[0].id : null;
   }
 
-  if (!currentId) {
-    newChat();
-    return;
-  }
+  if (!currentId) createChat();
 
-  saveHistory();
-  renderHistory();
-  renderChat();
+  save();
+  render();
 }
 
 function toggleSidebar() {
@@ -560,11 +489,11 @@ function closeSidebar() {
 }
 
 document.getElementById("userInput")
-.addEventListener("keydown", function(event) {
-  if (event.key === "Enter") sendMessage();
+.addEventListener("keydown", e => {
+  if (e.key === "Enter") sendMessage();
 });
 
-loadHistory();
+load();
 </script>
 
 </body>
