@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TITAN AI</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090e1b;color:#f1f5ff;font-family:Arial,sans-serif}
@@ -37,6 +38,7 @@ button{cursor:pointer;font-size:15px}
 #userInput{flex:1;min-width:0;padding:15px;border-radius:12px;border:1px solid #34435f;background:#131e32;color:white;font-size:16px;outline:none}
 #userInput:focus{border-color:#6198ff}
 .send{border:0;border-radius:12px;padding:0 20px;background:#3478f6;color:white;font-weight:bold;min-height:48px}
+.send:disabled{opacity:.55;cursor:not-allowed}
 .attach{border:1px solid #405579;border-radius:12px;background:#203552;color:white;font-size:22px;width:48px;height:48px;flex-shrink:0}
 .attach:hover{background:#2d486d}
 #imageInput{display:none}
@@ -46,6 +48,7 @@ button{cursor:pointer;font-size:15px}
 .remove-image{position:absolute;top:-7px;right:-7px;border:0;border-radius:50%;background:#d33;color:white;width:23px;height:23px}
 .note{text-align:center;color:#77869f;font-size:11px;padding:12px 0 3px}
 .overlay{display:none}
+
 @media(max-width:650px){
 .sidebar{position:fixed;z-index:20;top:0;bottom:0;left:0;width:min(280px,85vw);transform:translateX(-105%);transition:transform .2s ease}
 .sidebar.open{transform:translateX(0)}
@@ -58,189 +61,362 @@ button{cursor:pointer;font-size:15px}
 }
 </style>
 </head>
+
 <body>
 <div class="app">
+
 <aside class="sidebar" id="sidebar">
 <div class="brand">✦ TITAN AI</div>
 <button class="new-chat" onclick="newChat()">＋ New Chat</button>
 <div class="history-heading">RECENT CHATS</div>
 <div class="history" id="history"></div>
-<div class="sidebar-footer">PROJECT TITAN AI · v0.4</div>
+<div class="sidebar-footer">PROJECT TITAN AI · v0.5</div>
 </aside>
+
 <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
 <section class="main">
 <div class="topbar">
 <button class="menu" onclick="toggleSidebar()">☰</button>
 <div class="top-title">TITAN AI</div>
 </div>
+
 <div class="content">
+
 <div class="welcome" id="welcome">
 <h1>Your AI. Your World.</h1>
 <p>Welcome to your personal AI workspace.</p>
 <p>What would you like to explore today?</p>
 </div>
+
 <div id="chat"></div>
 <div id="previewArea"></div>
+
 <div class="input-area">
 <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" multiple>
 <button class="attach" onclick="document.getElementById('imageInput').click()" title="Attach images">📎</button>
 <input id="userInput" placeholder="Message TITAN..." autocomplete="off">
 <button class="send" onclick="sendMessage()">Send</button>
 </div>
+
 <div class="note">TITAN AI is under development.</div>
+
 </div>
 </section>
 </div>
+
 <script>
-const KEY="titan_ai_v031";
-const API_URL="https://titan-ai-backend.yuvrajsahuu0.workers.dev";
-let chats=[];
-let currentId=null;
-let selectedImages=[];
+const KEY = "titan_ai_v031";
+const API_URL = "https://titan-ai-backend.yuvrajsahuu0.workers.dev";
+
+let chats = [];
+let currentId = null;
+let selectedImages = [];
 
 function save(){
-try{localStorage.setItem(KEY,JSON.stringify(chats))}
-catch(e){alert("Unable to save chat history.")}
+  try{
+    localStorage.setItem(KEY, JSON.stringify(chats));
+  }catch(e){
+    alert("Unable to save chat history. Your browser storage may be full.");
+  }
 }
+
 function load(){
-try{
-const data=JSON.parse(localStorage.getItem(KEY));
-if(Array.isArray(data))chats=data.filter(c=>c&&typeof c.id==="string"&&Array.isArray(c.messages));
-}catch(e){chats=[]}
-if(chats.length)currentId=chats[0].id;else createChat();
-render();
+  try{
+    const data = JSON.parse(localStorage.getItem(KEY));
+    if(Array.isArray(data)){
+      chats = data.filter(c =>
+        c && typeof c.id === "string" && Array.isArray(c.messages)
+      );
+    }
+  }catch(e){
+    chats = [];
+  }
+
+  if(chats.length){
+    currentId = chats[0].id;
+  }else{
+    createChat();
+  }
+
+  render();
 }
-function activeChat(){return chats.find(c=>c.id===currentId)}
+
+function activeChat(){
+  return chats.find(c => c.id === currentId);
+}
+
 function createChat(){
-const id=Date.now().toString()+Math.random().toString(36).slice(2);
-chats.unshift({id,title:"New Chat",messages:[]});
-currentId=id;return activeChat();
+  const id = Date.now().toString() + Math.random().toString(36).slice(2);
+  chats.unshift({id, title:"New Chat", messages:[]});
+  currentId = id;
+  return activeChat();
 }
+
 function newChat(){
-createChat();selectedImages=[];renderPreviews();save();render();closeSidebar();
-document.getElementById("userInput").focus();
+  createChat();
+  selectedImages = [];
+  renderPreviews();
+  save();
+  render();
+  closeSidebar();
+  document.getElementById("userInput").focus();
 }
+
 function addImages(files){
-const allowed=["image/jpeg","image/png","image/webp"];
-for(const file of files){
-if(!allowed.includes(file.type)){alert("Please select JPG, PNG or WEBP images.");continue}
-if(file.size>5*1024*1024){alert(file.name+" is larger than 5 MB.");continue}
-if(selectedImages.length>=4){alert("Maximum 4 images at a time.");break}
-selectedImages.push(file);
+  const allowed = ["image/jpeg", "image/png", "image/webp"];
+
+  for(const file of files){
+    if(!allowed.includes(file.type)){
+      alert("Please select JPG, PNG or WEBP images.");
+      continue;
+    }
+
+    if(file.size > 5 * 1024 * 1024){
+      alert(file.name + " is larger than 5 MB.");
+      continue;
+    }
+
+    if(selectedImages.length >= 4){
+      alert("Maximum 4 images at a time.");
+      break;
+    }
+
+    selectedImages.push(file);
+  }
+
+  renderPreviews();
 }
-renderPreviews();
-}
+
 function renderPreviews(){
-const area=document.getElementById("previewArea");
-area.innerHTML="";
-selectedImages.forEach((file,index)=>{
-const wrap=document.createElement("div");
-wrap.className="preview-item";
-const img=document.createElement("img");
-img.src=URL.createObjectURL(file);
-const remove=document.createElement("button");
-remove.className="remove-image";
-remove.textContent="×";
-remove.onclick=()=>{
-selectedImages.splice(index,1);
-renderPreviews();
-};
-wrap.append(img,remove);area.appendChild(wrap);
-});
+  const area = document.getElementById("previewArea");
+  area.innerHTML = "";
+
+  selectedImages.forEach((file, index) => {
+    const wrap = document.createElement("div");
+    wrap.className = "preview-item";
+
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(file);
+
+    const remove = document.createElement("button");
+    remove.className = "remove-image";
+    remove.textContent = "×";
+
+    remove.onclick = () => {
+      selectedImages.splice(index, 1);
+      renderPreviews();
+    };
+
+    wrap.append(img, remove);
+    area.appendChild(wrap);
+  });
 }
-document.getElementById("imageInput").addEventListener("change",e=>{
-addImages(Array.from(e.target.files));e.target.value="";
+
+document.getElementById("imageInput").addEventListener("change", e => {
+  addImages(Array.from(e.target.files));
+  e.target.value = "";
 });
+
+// Compress images before sending and saving them.
+async function compressImage(file){
+  const bitmap = await createImageBitmap(file);
+
+  const maxDimension = 1200;
+  const scale = Math.min(
+    1,
+    maxDimension / Math.max(bitmap.width, bitmap.height)
+  );
+
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+
+  return canvas.toDataURL("image/jpeg", 0.75);
+}
+
 async function sendMessage(){
-const input=document.getElementById("userInput");
-const sendButton=document.querySelector(".send");
-const text=input.value.trim();
-if((!text&&!selectedImages.length)||sendButton.disabled)return;
-let chat=activeChat();if(!chat)chat=createChat();
-const imageFiles=selectedImages.slice();
-const imageData=await Promise.all(imageFiles.map(file=>new Promise(resolve=>{
-const reader=new FileReader();
-reader.onload=()=>resolve(reader.result);
-reader.onerror=()=>resolve(null);
-reader.readAsDataURL(file);
-})));
-chat.messages.push({role:"user",text:text||"Please look at these images.",images:imageData});
-if(chat.title==="New Chat")chat.title=(text||"Image attachment").slice(0,30);
-input.value="";selectedImages=[];renderPreviews();sendButton.disabled=true;
-chat.messages.push({role:"ai",text:"TITAN is processing your message..."});
-save();render();
-try{
-const response=await fetch(API_URL,{
-method:"POST",headers:{"Content-Type":"application/json"},
-body:JSON.stringify({message:text||"Please look at these images."})
-});
-const data=await response.json();
-if(!response.ok)throw new Error(data.error||"Backend request failed");
-chat.messages[chat.messages.length-1].text=data.reply||"No response received.";
-if(imageData.some(Boolean))chat.messages[chat.messages.length-1].text+="\n\nImage upload is displayed in this chat, but image understanding is not connected yet.";
-}catch(error){
-chat.messages[chat.messages.length-1].text="Connection error: "+error.message;
+  const input = document.getElementById("userInput");
+  const sendButton = document.querySelector(".send");
+  const text = input.value.trim();
+
+  if((!text && !selectedImages.length) || sendButton.disabled) return;
+
+  let chat = activeChat();
+  if(!chat) chat = createChat();
+
+  const imageFiles = selectedImages.slice();
+  sendButton.disabled = true;
+
+  try{
+    const imageData = await Promise.all(
+      imageFiles.map(file => compressImage(file))
+    );
+
+    const message = text || "Please look at these images and describe what you see.";
+
+    chat.messages.push({
+      role: "user",
+      text: message,
+      images: imageData
+    });
+
+    if(chat.title === "New Chat"){
+      chat.title = (text || "Image attachment").slice(0, 30);
+    }
+
+    input.value = "";
+    selectedImages = [];
+    renderPreviews();
+
+    chat.messages.push({
+      role: "ai",
+      text: "TITAN is processing your message..."
+    });
+
+    save();
+    render();
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: message,
+        images: imageData
+      })
+    });
+
+    const data = await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error || "Backend request failed");
+    }
+
+    chat.messages[chat.messages.length - 1].text =
+      data.reply || "No response received.";
+
+  }catch(error){
+    chat.messages[chat.messages.length - 1].text =
+      "Connection error: " + error.message;
+  }
+
+  sendButton.disabled = false;
+  save();
+  render();
 }
-sendButton.disabled=false;save();render();
-}
+
 function render(){
-const history=document.getElementById("history");
-const area=document.getElementById("chat");
-const welcome=document.getElementById("welcome");
-history.innerHTML="";area.innerHTML="";
-chats.forEach(c=>{
-const item=document.createElement("div");
-item.className="history-item"+(c.id===currentId?" active":"");
-const name=document.createElement("span");
-name.className="history-name";name.textContent=c.title;
-const del=document.createElement("button");
-del.className="delete";del.textContent="×";
-del.onclick=e=>{e.stopPropagation();deleteChat(c.id)};
-item.append(name,del);
-item.onclick=()=>{currentId=c.id;render();closeSidebar()};
-history.appendChild(item);
-});
-const chat=activeChat();
-if(!chat||!chat.messages.length){welcome.style.display="block";return}
-welcome.style.display="none";
-chat.messages.forEach(m=>{
-const bubble=document.createElement("div");
-bubble.className="message "+(m.role==="user"?"user":"ai");
-const label=document.createElement("strong");
-label.textContent=m.role==="user"?"You: ":"TITAN: ";
-bubble.appendChild(label);
-const text=document.createElement("span");text.textContent=m.text||"";
-bubble.appendChild(text);
-if(Array.isArray(m.images))m.images.forEach(src=>{
-if(typeof src==="string"&&src.startsWith("data:image/")){
-const img=document.createElement("img");
-img.className="message-image";img.src=src;img.alt="Attached image";
-bubble.appendChild(img);
+  const history = document.getElementById("history");
+  const area = document.getElementById("chat");
+  const welcome = document.getElementById("welcome");
+
+  history.innerHTML = "";
+  area.innerHTML = "";
+
+  chats.forEach(c => {
+    const item = document.createElement("div");
+    item.className = "history-item" + (c.id === currentId ? " active" : "");
+
+    const name = document.createElement("span");
+    name.className = "history-name";
+    name.textContent = c.title;
+
+    const del = document.createElement("button");
+    del.className = "delete";
+    del.textContent = "×";
+
+    del.onclick = e => {
+      e.stopPropagation();
+      deleteChat(c.id);
+    };
+
+    item.append(name, del);
+
+    item.onclick = () => {
+      currentId = c.id;
+      render();
+      closeSidebar();
+    };
+
+    history.appendChild(item);
+  });
+
+  const chat = activeChat();
+
+  if(!chat || !chat.messages.length){
+    welcome.style.display = "block";
+    return;
+  }
+
+  welcome.style.display = "none";
+
+  chat.messages.forEach(m => {
+    const bubble = document.createElement("div");
+    bubble.className = "message " + (m.role === "user" ? "user" : "ai");
+
+    const label = document.createElement("strong");
+    label.textContent = m.role === "user" ? "You: " : "TITAN: ";
+    bubble.appendChild(label);
+
+    const text = document.createElement("span");
+    text.textContent = m.text || "";
+    bubble.appendChild(text);
+
+    if(Array.isArray(m.images)){
+      m.images.forEach(src => {
+        if(typeof src === "string" && src.startsWith("data:image/")){
+          const img = document.createElement("img");
+          img.className = "message-image";
+          img.src = src;
+          img.alt = "Attached image";
+          bubble.appendChild(img);
+        }
+      });
+    }
+
+    area.appendChild(bubble);
+  });
+
+  area.scrollTop = area.scrollHeight;
 }
-});
-area.appendChild(bubble);
-});
-area.scrollTop=area.scrollHeight;
-}
+
 function deleteChat(id){
-if(!confirm("Delete this conversation?"))return;
-chats=chats.filter(c=>c.id!==id);
-if(currentId===id)currentId=chats.length?chats[0].id:null;
-if(!currentId)createChat();
-save();render();
+  if(!confirm("Delete this conversation?")) return;
+
+  chats = chats.filter(c => c.id !== id);
+
+  if(currentId === id){
+    currentId = chats.length ? chats[0].id : null;
+  }
+
+  if(!currentId) createChat();
+
+  save();
+  render();
 }
+
 function toggleSidebar(){
-document.getElementById("sidebar").classList.toggle("open");
-document.getElementById("overlay").classList.toggle("show");
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("overlay").classList.toggle("show");
 }
+
 function closeSidebar(){
-document.getElementById("sidebar").classList.remove("open");
-document.getElementById("overlay").classList.remove("show");
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("overlay").classList.remove("show");
 }
-document.getElementById("userInput").addEventListener("keydown",e=>{
-if(e.key==="Enter")sendMessage();
+
+document.getElementById("userInput").addEventListener("keydown", e => {
+  if(e.key === "Enter") sendMessage();
 });
+
 load();
 </script>
 </body>
 </html>
+
