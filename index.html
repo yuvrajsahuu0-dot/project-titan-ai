@@ -70,7 +70,7 @@ button{cursor:pointer;font-size:15px}
 <button class="new-chat" onclick="newChat()">＋ New Chat</button>
 <div class="history-heading">RECENT CHATS</div>
 <div class="history" id="history"></div>
-<div class="sidebar-footer">PROJECT TITAN AI · v0.5</div>
+<div class="sidebar-footer">PROJECT TITAN AI · v0.6</div>
 </aside>
 
 <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
@@ -82,7 +82,6 @@ button{cursor:pointer;font-size:15px}
 </div>
 
 <div class="content">
-
 <div class="welcome" id="welcome">
 <h1>Your AI. Your World.</h1>
 <p>Welcome to your personal AI workspace.</p>
@@ -100,7 +99,6 @@ button{cursor:pointer;font-size:15px}
 </div>
 
 <div class="note">TITAN AI is under development.</div>
-
 </div>
 </section>
 </div>
@@ -218,7 +216,6 @@ document.getElementById("imageInput").addEventListener("change", e => {
   e.target.value = "";
 });
 
-// Compress images before sending and saving them.
 async function compressImage(file){
   const bitmap = await createImageBitmap(file);
 
@@ -239,6 +236,22 @@ async function compressImage(file){
   return canvas.toDataURL("image/jpeg", 0.75);
 }
 
+// Convert saved website messages into the format expected by the Worker.
+function buildHistory(chat){
+  return chat.messages
+    .filter(m =>
+      (m.role === "user" || m.role === "ai") &&
+      typeof m.text === "string" &&
+      m.text !== "TITAN is processing your message..."
+    )
+    .slice(-10)
+    .map(m => ({
+      role: m.role === "user" ? "user" : "assistant",
+      text: m.text,
+      images: Array.isArray(m.images) ? m.images.slice(0, 1) : []
+    }));
+}
+
 async function sendMessage(){
   const input = document.getElementById("userInput");
   const sendButton = document.querySelector(".send");
@@ -249,8 +262,13 @@ async function sendMessage(){
   let chat = activeChat();
   if(!chat) chat = createChat();
 
+  // Capture earlier messages before adding the current message.
+  const history = buildHistory(chat);
   const imageFiles = selectedImages.slice();
+
   sendButton.disabled = true;
+
+  let pendingMessage = null;
 
   try{
     const imageData = await Promise.all(
@@ -273,10 +291,12 @@ async function sendMessage(){
     selectedImages = [];
     renderPreviews();
 
-    chat.messages.push({
+    pendingMessage = {
       role: "ai",
       text: "TITAN is processing your message..."
-    });
+    };
+
+    chat.messages.push(pendingMessage);
 
     save();
     render();
@@ -288,6 +308,7 @@ async function sendMessage(){
       },
       body: JSON.stringify({
         message: message,
+        history: history,
         images: imageData
       })
     });
@@ -298,12 +319,14 @@ async function sendMessage(){
       throw new Error(data.error || "Backend request failed");
     }
 
-    chat.messages[chat.messages.length - 1].text =
-      data.reply || "No response received.";
+    pendingMessage.text = data.reply || "No response received.";
 
   }catch(error){
-    chat.messages[chat.messages.length - 1].text =
-      "Connection error: " + error.message;
+    if(pendingMessage){
+      pendingMessage.text = "Connection error: " + error.message;
+    }else{
+      alert("Image processing error: " + error.message);
+    }
   }
 
   sendButton.disabled = false;
